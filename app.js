@@ -94,13 +94,13 @@ function renderAttachments(stage){
 async function addAttachments(stage,files){
  const items=stage==='load'?loadAttachments:unloadAttachments;
  for(const file of files){
-  if(items.length>=8){toast('Maksimal 8 lampiran untuk setiap tahap.');break;}
-  if(file.type==='application/pdf'&&file.size>12*1024*1024){toast('PDF maksimal 12 MB per file.');continue;}
+  if(items.length>=5){toast('Maksimal 5 lampiran untuk setiap tahap agar penyimpanan iPhone tetap ringan.');break;}
+  if(file.type==='application/pdf'&&file.size>8*1024*1024){toast('PDF maksimal 8 MB per file.');continue;}
   if(file.type.startsWith('image/')&&file.size>20*1024*1024){toast('Foto maksimal 20 MB sebelum dikompres.');continue;}
   if(!file.type.startsWith('image/')&&file.type!=='application/pdf'){toast('Format yang didukung hanya foto dan PDF.');continue;}
   try{
    const data=file.type.startsWith('image/')?await compressPhoto(file):await readAttachmentData(file);
-   const type=file.type.startsWith('image/')?'image/jpeg':'application/pdf';
+   const type=file.type.startsWith('image/')?data.slice(5,data.indexOf(';')):'application/pdf';
    items.push({name:file.name,type,data,size:file.size,addedAt:new Date().toISOString()});
   }catch(err){toast(err.message||'Lampiran gagal dibaca.');}
  }
