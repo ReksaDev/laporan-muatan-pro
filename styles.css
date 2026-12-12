@@ -29,3 +29,5 @@
 .attachment-remove{color:#b42318}
 
 .trip-actions .whatsapp-trip{flex:1 1 100%;min-height:42px}
+
+.top-actions{display:flex;align-items:center;gap:7px}.top-actions .small{padding:9px 10px;white-space:nowrap}.top{position:sticky;top:0;z-index:20}.page{overscroll-behavior-y:contain}
