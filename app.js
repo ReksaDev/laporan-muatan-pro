@@ -83,8 +83,8 @@ function renderAttachments(stage){
  if(!items.length){const p=document.createElement('p');p.className='muted tiny';p.textContent='Belum ada lampiran.';list.append(p);return;}
  items.forEach((item,index)=>{
   const row=document.createElement('div');row.className='attachment-item';
-  if((item.type||'').startsWith('image/')){const img=document.createElement('img');img.src=item.data;img.alt=item.name||'Surat jalan';row.append(img);}
-  else{const icon=document.createElement('span');icon.className='attachment-pdf';icon.textContent='PDF';row.append(icon);}
+  if((item.type||'').startsWith('image/')){const img=document.createElement('img');img.src=item.data;img.alt=item.name||'Foto bukti truk';row.append(img);}
+  else{const icon=document.createElement('span');icon.className='attachment-pdf';icon.textContent='FILE LAMA';row.append(icon);}
   const name=document.createElement('span');name.className='attachment-name';name.textContent=item.name||'Lampiran';row.append(name);
   const open=document.createElement('a');open.className='attachment-open';open.href=item.data;open.target='_blank';open.rel='noopener';open.textContent='Lihat';open.setAttribute('aria-label','Lihat '+(item.name||'lampiran'));row.append(open);
   const remove=document.createElement('button');remove.type='button';remove.className='attachment-remove';remove.textContent='Hapus';remove.onclick=()=>{items.splice(index,1);renderAttachments(stage);};row.append(remove);
@@ -95,12 +95,11 @@ async function addAttachments(stage,files){
  const items=stage==='load'?loadAttachments:unloadAttachments;
  for(const file of files){
   if(items.length>=5){toast('Maksimal 5 lampiran untuk setiap tahap agar penyimpanan iPhone tetap ringan.');break;}
-  if(file.type==='application/pdf'&&file.size>8*1024*1024){toast('PDF maksimal 8 MB per file.');continue;}
-  if(file.type.startsWith('image/')&&file.size>20*1024*1024){toast('Foto maksimal 20 MB sebelum dikompres.');continue;}
-  if(!file.type.startsWith('image/')&&file.type!=='application/pdf'){toast('Format yang didukung hanya foto dan PDF.');continue;}
+  if(!file.type.startsWith('image/')){toast('Bagian ini hanya menerima foto bukti truk.');continue;}
+  if(file.size>20*1024*1024){toast('Foto maksimal 20 MB sebelum dikompres.');continue;}
   try{
    const data=file.type.startsWith('image/')?await compressPhoto(file):await readAttachmentData(file);
-   const type=file.type.startsWith('image/')?data.slice(5,data.indexOf(';')):'application/pdf';
+   const type=data.slice(5,data.indexOf(';'));
    items.push({name:file.name,type,data,size:file.size,addedAt:new Date().toISOString()});
   }catch(err){toast(err.message||'Lampiran gagal dibaca.');}
  }
