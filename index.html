@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Muatan Pro"><meta name="description" content="Catatan perjalanan muatan dan keuangan pribadi">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.svg"><link rel="stylesheet" href="/styles.css">
+<title>Laporan Muatan Pro</title>
+</head>
+<body>
+<header class="top"><div><span class="eyebrow">CATATAN PERJALANAN</span><h1>Laporan Muatan <b>Pro</b></h1></div><button id="installHint" class="ghost small">Pasang app</button></header>
+<main>
+<section id="dashboard" class="page active">
+<div class="welcome"><div><p class="muted">Ringkasan operasional</p><h2 id="todayLabel">Hari ini</h2></div><span class="truck">🚚</span></div>
+<div class="stats"><article><small>Total trip</small><strong id="totalTrips">0</strong></article><article><small>Trip berjalan</small><strong id="activeTrips">0</strong></article><article><small>Laba bersih</small><strong id="netProfit">Rp0</strong></article><article><small>Piutang</small><strong id="receivable">Rp0</strong></article></div>
+<div class="section-head"><h3>Perjalanan terbaru</h3><button class="text-btn" data-page="history">Lihat semua</button></div><div id="recentTrips" class="trip-list empty">Belum ada perjalanan. Mulai dengan mencatat muatan pertama.</div>
+<button class="primary wide" data-page="trip">＋ Catat perjalanan baru</button>
+</section>
+<section id="trip" class="page">
+<div class="page-title"><p class="muted">FORMULIR OPERASIONAL</p><h2>Catat perjalanan</h2><p class="muted">Isi data muat, bongkar, pendapatan, dan biaya.</p></div>
+<form id="tripForm">
+<input type="hidden" id="tripId">
+<div class="form-card"><h3>Informasi perjalanan</h3>
+<div class="field"><label>Nomor trip</label><input id="tripNo" placeholder="Otomatis dibuat" readonly></div>
+<div class="grid2"><div class="field"><label>Tanggal muat</label><input id="loadDate" type="date" required></div><div class="field"><label>Jam muat</label><input id="loadTime" type="time"></div></div>
+<div class="field"><label>Ekspedisi / pelanggan</label><input id="customer" placeholder="Nama ekspedisi atau pelanggan"></div>
+<div class="grid2"><div class="field"><label>No. DO / PO / referensi</label><input id="reference" placeholder="Nomor dokumen"></div><div class="field"><label>Jenis muatan</label><input id="cargo" placeholder="Contoh: semen"></div></div>
+<div class="grid2"><div class="field"><label>Berat / jumlah</label><input id="quantity" placeholder="Contoh: 8 ton"></div><div class="field"><label>Kendaraan</label><input id="vehicle" value="CDD Double"></div></div>
+<div class="field"><label>Lokasi muat</label><div class="inline"><input id="loadLocation" placeholder="Alamat lokasi muat"><button type="button" class="outline gps" data-target="loadLocation">GPS</button></div></div>
+<div class="grid2"><div class="field"><label>Odometer awal (km)</label><input id="odoStart" type="number" min="0" placeholder="0"></div><div class="field"><label>Uang jalan dari ekspedisi?</label><select id="hasAdvance"><option value="no">Tidak</option><option value="yes">Ya</option></select></div></div>
+<div class="field hidden" id="advanceWrap"><label>Jumlah uang jalan (Rp)</label><input id="advance" type="number" min="0" value="0"></div>
+</div>
+<div class="form-card"><h3>Informasi bongkar</h3>
+<div class="grid2"><div class="field"><label>Tanggal bongkar</label><input id="unloadDate" type="date"></div><div class="field"><label>Jam bongkar</label><input id="unloadTime" type="time"></div></div>
+<div class="field"><label>Lokasi bongkar</label><div class="inline"><input id="unloadLocation" placeholder="Alamat lokasi bongkar"><button type="button" class="outline gps" data-target="unloadLocation">GPS</button></div></div>
+<div class="field"><label>Odometer akhir (km)</label><input id="odoEnd" type="number" min="0" placeholder="0"></div>
+<div class="field"><label>Status perjalanan</label><select id="status"><option value="Berjalan">Berjalan</option><option value="Selesai">Selesai</option></select></div>
+</div>
+<div class="form-card"><h3>Pendapatan</h3>
+<div class="field"><label>Ongkos angkut disepakati (Rp)</label><input id="freight" type="number" min="0" value="0"></div>
+<div class="field"><label>Pendapatan tambahan (Rp)</label><input id="otherIncome" type="number" min="0" value="0"></div>
+<div class="field"><label>Pembayaran sudah diterima (Rp)</label><input id="paid" type="number" min="0" value="0"></div>
+</div>
+<div class="form-card"><div class="section-head"><h3>Pengeluaran</h3><button type="button" class="text-btn" id="addExpense">＋ Tambah</button></div><div id="expenseRows"></div><p class="muted tiny">Catat setiap biaya dan pilih sumber uang yang digunakan.</p></div>
+<div class="form-card"><h3>Catatan</h3><textarea id="notes" rows="3" placeholder="Keterangan tambahan..."></textarea></div>
+<div class="form-card calculation"><h3>Ringkasan otomatis</h3><div class="calcrow"><span>Total pengeluaran</span><b id="expenseTotal">Rp0</b></div><div class="calcrow"><span>Laba bersih</span><b id="profitPreview">Rp0</b></div><div class="calcrow"><span>Sisa piutang</span><b id="duePreview">Rp0</b></div></div>
+<button class="primary wide" type="submit">Simpan perjalanan</button><button class="outline wide cancel" type="button" id="resetForm">Kosongkan formulir</button>
+</form>
+</section>
+<section id="history" class="page"><div class="page-title"><p class="muted">ARSIP</p><h2>Riwayat perjalanan</h2></div><input id="searchTrips" class="search" placeholder="Cari ekspedisi, lokasi, nomor trip..."><div id="allTrips" class="trip-list empty">Belum ada data perjalanan.</div></section>
+<section id="reports" class="page"><div class="page-title"><p class="muted">ANALISIS</p><h2>Laporan keuangan</h2></div><div class="form-card"><label>Periode laporan</label><select id="reportPeriod"><option value="all">Semua waktu</option><option value="month">Bulan ini</option><option value="week">7 hari terakhir</option><option value="year">Tahun ini</option></select></div><div class="stats report-stats"><article><small>Pendapatan</small><strong id="rIncome">Rp0</strong></article><article><small>Pengeluaran</small><strong id="rExpense">Rp0</strong></article><article><small>Laba bersih</small><strong id="rProfit">Rp0</strong></article><article><small>Piutang</small><strong id="rDue">Rp0</strong></article></div><div class="form-card"><h3>Pengeluaran per kategori</h3><div id="categoryReport" class="empty">Belum ada pengeluaran.</div></div><button class="outline wide" id="exportCsv">Ekspor laporan CSV</button></section>
+<section id="settings" class="page"><div class="page-title"><p class="muted">DATA PRIBADI</p><h2>Cadangan & pengaturan</h2></div><div class="form-card"><h3>Cadangkan data</h3><p class="muted">Simpan seluruh perjalanan sebagai file JSON. Lakukan backup secara berkala.</p><button class="primary wide" id="backup">Unduh cadangan JSON</button><label class="file-label">Pulihkan dari cadangan JSON<input id="restoreFile" type="file" accept="application/json"></label></div><div class="form-card"><h3>Privasi & penyimpanan</h3><p class="muted">Data disimpan di IndexedDB browser perangkat ini. Tidak dikirim ke server aplikasi.</p><p class="muted tiny">Menghapus data website Safari dapat menghapus catatan perjalanan. Simpan file cadangan secara rutin.</p></div><div class="form-card"><h3>Zona waktu</h3><p>Asia/Jakarta (WIB)</p><p class="muted tiny">Versi 1.0.0 · Laporan Muatan Pro</p></div></section>
+</main>
+<nav class="bottom"><button class="nav active" data-page="dashboard"><span>⌂</span>Beranda</button><button class="nav" data-page="trip"><span>＋</span>Input</button><button class="nav" data-page="history"><span>▤</span>Riwayat</button><button class="nav" data-page="reports"><span>▥</span>Laporan</button><button class="nav" data-page="settings"><span>⚙</span>Data</button></nav>
+<div id="toast" role="status" class="toast"></div>
+<script src="/app.js"></script><script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}</script>
+</body></html>
