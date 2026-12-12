@@ -15,3 +15,15 @@
 .voice-field .voice-button{flex:0 0 42px;width:42px;height:42px;border:1px solid #b8d9ce;border-radius:11px;background:#eaf7f2;color:#087f68;font-size:18px;display:grid;place-items:center;padding:0;cursor:pointer}
 .voice-field .voice-button:active,.voice-field .voice-button.listening{background:#087f68;color:#fff;transform:scale(.97)}
 .voice-field textarea{min-height:76px}
+
+/* Surat jalan attachments */
+.attachment-section{border-top:1px solid #edf1f5;margin-top:14px;padding-top:14px}
+.attachment-section h4{font-size:14px;margin:0 0 6px;color:#172b4d}
+.attachment-add{width:100%;margin-top:10px;min-height:44px}
+.attachment-list{display:grid;gap:8px;margin-top:10px}
+.attachment-item{display:flex;align-items:center;gap:8px;padding:8px;background:#f7fafc;border:1px solid #e3eaf0;border-radius:10px;min-width:0}
+.attachment-item img{width:48px;height:48px;object-fit:cover;border-radius:7px;background:#e5eaf0}
+.attachment-pdf{width:48px;height:48px;display:grid;place-items:center;border-radius:7px;background:#feeceb;color:#b42318;font-size:12px;font-weight:800}
+.attachment-name{flex:1;min-width:0;font-size:11px;overflow-wrap:anywhere;color:#526477}
+.attachment-open,.attachment-remove{font-size:11px;font-weight:700;text-decoration:none;color:#087f68;border:0;background:none;padding:7px}
+.attachment-remove{color:#b42318}
