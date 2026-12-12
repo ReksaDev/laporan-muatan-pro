@@ -72,3 +72,6 @@ revoke all on function public.create_organization(text,text) from public;
 grant execute on function public.is_org_member(uuid) to authenticated;
 grant execute on function public.has_org_role(uuid,public.org_role[]) to authenticated;
 grant execute on function public.create_organization(text,text) to authenticated;
+
+grant usage on schema public to authenticated;
+grant select,insert,update,delete on public.organizations,public.organization_members,public.profiles,public.vehicles,public.drivers,public.trips,public.trip_expenses,public.trip_allocations,public.trip_attachments,public.organization_subscriptions to authenticated;
