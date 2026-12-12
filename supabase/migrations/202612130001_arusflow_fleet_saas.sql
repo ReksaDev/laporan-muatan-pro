@@ -41,7 +41,7 @@ create policy "profile self read" on public.profiles for select using(id=auth.ui
 create policy "profile self insert" on public.profiles for insert with check(id=auth.uid());
 create policy "profile self update" on public.profiles for update using(id=auth.uid()) with check(id=auth.uid());
 create policy "members read memberships" on public.organization_members for select using(public.is_org_member(organization_id));
-create policy "admins manage memberships" on public.organization_members for all using(public.has_org_role(organization_id,array['owner','admin']::public.org_role[])) with check(public.has_org_role(organization_id,array['owner','admin']::public.org_role[]));
+-- Membership changes are intentionally not granted directly to clients. Add a validated invite RPC in the auth integration stage.
 
 create policy "members read vehicles" on public.vehicles for select using(public.is_org_member(organization_id));
 create policy "admins manage vehicles" on public.vehicles for all using(public.has_org_role(organization_id,array['owner','admin','dispatcher']::public.org_role[])) with check(public.has_org_role(organization_id,array['owner','admin','dispatcher']::public.org_role[]));
@@ -59,9 +59,16 @@ create policy "admins manage allocations" on public.trip_allocations for all usi
 create policy "members read attachments" on public.trip_attachments for select using(public.is_org_member(organization_id));
 create policy "staff manage attachments" on public.trip_attachments for all using(public.has_org_role(organization_id,array['owner','admin','dispatcher','driver']::public.org_role[])) with check(public.has_org_role(organization_id,array['owner','admin','dispatcher','driver']::public.org_role[]));
 create policy "members read subscription" on public.organization_subscriptions for select using(public.is_org_member(organization_id));
-create policy "owners update subscription" on public.organization_subscriptions for update using(public.has_org_role(organization_id,array['owner']::public.org_role[])) with check(public.has_org_role(organization_id,array['owner']::public.org_role[]));
+-- Subscription writes are server/webhook-only; clients can only read their plan.
 
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('fleet-documents','fleet-documents',false,10485760,array['image/jpeg','image/png','image/webp','application/pdf']) on conflict(id) do nothing;
 create policy "org members read fleet files" on storage.objects for select using(bucket_id='fleet-documents' and public.is_org_member(((storage.foldername(name))[1])::uuid));
 create policy "org staff upload fleet files" on storage.objects for insert with check(bucket_id='fleet-documents' and public.has_org_role(((storage.foldername(name))[1])::uuid,array['owner','admin','dispatcher','driver']::public.org_role[]));
 create policy "org admins delete fleet files" on storage.objects for delete using(bucket_id='fleet-documents' and public.has_org_role(((storage.foldername(name))[1])::uuid,array['owner','admin']::public.org_role[]));
+
+revoke all on function public.is_org_member(uuid) from public;
+revoke all on function public.has_org_role(uuid,public.org_role[]) from public;
+revoke all on function public.create_organization(text,text) from public;
+grant execute on function public.is_org_member(uuid) to authenticated;
+grant execute on function public.has_org_role(uuid,public.org_role[]) to authenticated;
+grant execute on function public.create_organization(text,text) to authenticated;
