@@ -34,7 +34,8 @@
 <div class="grid2"><div class="field"><label>Tanggal bongkar</label><input id="unloadDate" type="date"></div><div class="field"><label>Jam bongkar</label><input id="unloadTime" type="time"></div></div>
 <div class="field"><label>Lokasi bongkar</label><div class="inline"><input id="unloadLocation" placeholder="Alamat lokasi bongkar"><button type="button" class="outline gps" data-target="unloadLocation">GPS</button></div></div>
 <div class="field"><label>Odometer akhir (km)</label><input id="odoEnd" type="number" min="0" placeholder="0"></div>
-<div class="field"><label>Status perjalanan</label><select id="status"><option value="Berjalan">Berjalan</option><option value="Selesai">Selesai</option></select></div>
+<div class="field"><label>Jenis perjalanan</label><select id="tripType"><option value="daily">Trip per hari / satuan</option><option value="long">Trip panjang</option></select></div>
+<div class="field"><label>Status perjalanan</label><select id="status"><option value="Berjalan">Berjalan</option><option value="Selesai">Selesai / Finish</option></select></div>
 </div>
 <div class="form-card"><h3>Pendapatan</h3>
 <div class="field"><label>Ongkos angkut disepakati (Rp)</label><input id="freight" type="number" min="0" value="0"></div>
@@ -53,9 +54,11 @@
 <div class="field"><label>Nama kernet</label><input id="helperName" placeholder="Nama kernet"></div>
 <div class="field"><label>Gaji kernet (Rp)</label><input id="helperSalary" type="number" min="0" value="0"></div>
 </div>
-<div class="section-head"><h3>Alokasi penghasilan (opsional)</h3><button type="button" class="text-btn" id="addAllocation">＋ Tambah alokasi</button></div>
-<p class="muted tiny">Sisihkan hasil kotor sesuai kesepakatan untuk kebutuhan kendaraan. Bisa menambahkan beberapa alokasi.</p>
+<div id="longAllocationWrap" class="hidden">
+<div class="section-head"><h3>Alokasi hasil trip panjang (setelah finish)</h3><button type="button" class="text-btn" id="addAllocation">＋ Tambah alokasi</button></div>
+<p class="muted tiny">Khusus trip panjang yang sudah Selesai/Finish. Untuk trip harian atau satuan, catat biaya servis, ban, isi angin, klakson, dan cuci steam di bagian Pengeluaran.</p>
 <div id="allocationRows"></div>
+</div>
 <div class="calculation" id="sharingPreview">
 <div class="calcrow"><span>Hasil kotor</span><b id="grossPreview">Rp0</b></div>
 <div class="calcrow"><span>Total alokasi</span><b id="allocationTotal">Rp0</b></div>
