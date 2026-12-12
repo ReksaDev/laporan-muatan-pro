@@ -179,5 +179,10 @@ function addVoiceButtons(root=document){
 }
 
 setupMoneyControls();enableReplaceOnFocus();addVoiceButtons();
-const voiceObserver=new MutationObserver(()=>addVoiceButtons());voiceObserver.observe($('tripForm'),{childList:true,subtree:true});$('installHint').onclick=()=>toast('Di Safari: tekan Bagikan → Tambahkan ke Layar Utama.');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+const voiceObserver=new MutationObserver(()=>addVoiceButtons());voiceObserver.observe($('tripForm'),{childList:true,subtree:true});$('refreshApp').onclick=refreshApp;
+let pullStartY=0,pullStartX=0;
+function refreshApp(){toast('Memuat ulang aplikasi…');if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(reg=>reg?.update().catch(()=>{})).finally(()=>setTimeout(()=>location.reload(),250));}else location.reload();}
+document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.target;if(t.closest('input,textarea,select,button,a,.map-picker')){pullStartY=0;return;}pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(!pullStartY||!e.changedTouches.length)return;const dy=e.changedTouches[0].clientY-pullStartY,dx=Math.abs(e.changedTouches[0].clientX-pullStartX);const top=(document.scrollingElement?.scrollTop||window.scrollY||0)<=2;if(top&&dy>95&&dx<70)refreshApp();pullStartY=0;pullStartX=0;},{passive:true});
+$('installHint').onclick=()=>toast('Di Safari: tekan Bagikan → Tambahkan ke Layar Utama.');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 (async()=>{try{db=await openDB();await loadDriverProfile();await refresh();resetForm()}catch(e){toast('Penyimpanan gagal dibuka. Coba gunakan Safari terbaru.')}})();
