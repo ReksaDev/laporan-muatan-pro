@@ -41,6 +41,29 @@
 <div class="field"><label>Pendapatan tambahan (Rp)</label><input id="otherIncome" type="number" min="0" value="0"></div>
 <div class="field"><label>Pembayaran sudah diterima (Rp)</label><input id="paid" type="number" min="0" value="0"></div>
 </div>
+<div class="form-card"><h3>Hasil kotor & pembagian</h3>
+<div class="field"><label>Skema penghasilan</label><select id="incomeMode"><option value="none">Tidak dibagi</option><option value="partner">Berdua dengan sopir pengganti</option><option value="helper">Dengan kernet (gaji)</option></select></div>
+<div id="partnerWrap" class="hidden">
+<div class="field"><label>Nama sopir pengganti</label><input id="partnerName" placeholder="Nama sopir"></div>
+<div class="field"><label>Metode pembagian</label><select id="splitType"><option value="percent">Persentase</option><option value="amount">Nominal tetap</option></select></div>
+<div class="field"><label id="mainShareLabel">Bagian sopir utama (%)</label><input id="mainShare" type="number" min="0" max="100" value="50"></div>
+<p class="muted tiny">Sisa hasil setelah alokasi otomatis menjadi bagian sopir pengganti.</p>
+</div>
+<div id="helperWrap" class="hidden">
+<div class="field"><label>Nama kernet</label><input id="helperName" placeholder="Nama kernet"></div>
+<div class="field"><label>Gaji kernet (Rp)</label><input id="helperSalary" type="number" min="0" value="0"></div>
+</div>
+<div class="section-head"><h3>Alokasi penghasilan (opsional)</h3><button type="button" class="text-btn" id="addAllocation">＋ Tambah alokasi</button></div>
+<p class="muted tiny">Sisihkan hasil kotor sesuai kesepakatan untuk kebutuhan kendaraan. Bisa menambahkan beberapa alokasi.</p>
+<div id="allocationRows"></div>
+<div class="calculation" id="sharingPreview">
+<div class="calcrow"><span>Hasil kotor</span><b id="grossPreview">Rp0</b></div>
+<div class="calcrow"><span>Total alokasi</span><b id="allocationTotal">Rp0</b></div>
+<div class="calcrow"><span>Dasar pembagian</span><b id="shareBase">Rp0</b></div>
+<div class="calcrow"><span>Bagian sopir utama</span><b id="mainSharePreview">Rp0</b></div>
+<div class="calcrow"><span>Bagian sopir kedua / kernet</span><b id="otherSharePreview">Rp0</b></div>
+</div>
+</div>
 <div class="form-card"><div class="section-head"><h3>Pengeluaran</h3><button type="button" class="text-btn" id="addExpense">＋ Tambah</button></div><div id="expenseRows"></div><p class="muted tiny">Catat setiap biaya dan pilih sumber uang yang digunakan.</p></div>
 <div class="form-card"><h3>Catatan</h3><textarea id="notes" rows="3" placeholder="Keterangan tambahan..."></textarea></div>
 <div class="form-card calculation"><h3>Ringkasan otomatis</h3><div class="calcrow"><span>Total pengeluaran</span><b id="expenseTotal">Rp0</b></div><div class="calcrow"><span>Laba bersih</span><b id="profitPreview">Rp0</b></div><div class="calcrow"><span>Sisa piutang</span><b id="duePreview">Rp0</b></div></div>
