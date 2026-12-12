@@ -4,3 +4,5 @@
 .location-coords{margin-top:7px;font-size:12px;color:#526477;background:#f1f5f9}.map-link{display:inline-block;margin-top:8px;color:#087f68;font-size:13px;font-weight:700;text-decoration:none}.map-link:not(.hidden){padding:7px 0}
 
 .navigate-map{display:block;margin-top:9px;min-height:44px;cursor:pointer}.navigate-map:active{opacity:.85}
+
+.export-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.export-actions button{min-height:44px;margin:0}.trip-actions{flex-wrap:wrap}.trip-actions button{flex:1 1 38%;min-height:40px}@media print{.bottom,.top,.actions,.toast{display:none!important}}
