@@ -63,5 +63,50 @@ function reportText(list){return list.map(t=>{const x=totals(t);return [t.tripNo
 function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.trips))throw Error();if(!confirm('Impor '+data.trips.length+' perjalanan? Data dengan ID sama akan ditimpa.'))return;for(const t of data.trips){if(t.id)await put(t)}await refresh();toast('Cadangan berhasil dipulihkan')}catch{toast('File cadangan tidak valid')}e.target.value=''};
 $('exportCsv').onclick=()=>{const rows=[['Nomor Trip','Tanggal Muat','Ekspedisi','Nama Tempat Muat','Alamat Muat','Koordinat Muat','Nama Tempat Bongkar','Alamat Bongkar','Koordinat Bongkar','Muatan','Ongkos','Pendapatan Tambahan','Jenis Trip','Alokasi Penghasilan','Skema','Bagian Sopir Utama','Bagian Sopir Kedua/Kernet','Pengeluaran','Laba Bersih','Dibayar','Piutang','Status']];trips.forEach(t=>{const x=totals(t),s=shareValues(t);rows.push([t.tripNo,t.loadDate,t.customer,t.loadPlace,t.loadLocation,t.loadCoords,t.unloadPlace,t.unloadLocation,t.unloadCoords,t.cargo,t.freight,t.otherIncome,t.tripType||'daily',x.allocations,t.incomeMode||'none',s.main,s.other,x.expense,x.profit,t.paid,x.due,t.status])});const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('laporan-muatan-'+today()+'.csv','\ufeff'+csv,'text/csv;charset=utf-8')};$('printAll').onclick=()=>printReport(trips,'Laporan Muatan Pro');$('exportDoc').onclick=()=>download('laporan-muatan-'+today()+'.doc',docBlob(trips,'Laporan Muatan Pro'),'application/msword');$('shareAll').onclick=()=>shareReport(trips,'laporan-muatan-'+today()+'.doc');$('exportJson').onclick=()=>download('laporan-muatan-'+today()+'.json',JSON.stringify({app:'Laporan Muatan Pro',version:1,exportedAt:new Date().toISOString(),trips},null,2),'application/json');
-setupMoneyControls();enableReplaceOnFocus();$('installHint').onclick=()=>toast('Di Safari: tekan Bagikan → Tambahkan ke Layar Utama.');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+
+function parseVoiceNumber(text){
+ const s=String(text||'').toLowerCase().replace(/rupiah|rp\.?/ggi,'').trim();
+ const m=s.match(/-?\d+(?:[.,]\d+)?/); if(!m)return null;
+ let n=Number(m[0].replace(',','.')); if(/\b(juta|jt)\b/.test(s))n*=1000000;else if(/\b(ribu|rb)\b/.test(s))n*=1000;
+ return Number.isFinite(n)?Math.round(n):null;
+}
+function startFieldDictation(input,button){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){
+  input.focus();
+  toast('Dikte otomatis belum didukung browser ini. Gunakan ikon mikrofon pada keyboard iPhone untuk mendikte langsung.');
+  return;
+ }
+ try{
+  const rec=new Speech();rec.lang='id-ID';rec.interimResults=false;rec.maxAlternatives=1;
+  button.classList.add('listening');button.textContent='◉';
+  rec.onresult=e=>{
+   const spoken=e.results?.[0]?.[0]?.transcript?.trim();if(!spoken)return;
+   if(input.type==='number'){
+    const n=parseVoiceNumber(spoken);
+    if(n===null){toast('Angka belum terbaca. Coba ucapkan ulang, misalnya tujuh ratus lima puluh ribu.');return;}
+    input.value=String(n);
+   }else input.value=(input.value&&input.tagName==='TEXTAREA'?input.value+' ':'')+spoken;
+   input.dispatchEvent(new Event('input',{bubbles:true}));
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   toast('Teks suara berhasil dimasukkan.');
+  };
+  rec.onerror=e=>toast(e.error==='not-allowed'?'Izin mikrofon belum diberikan.':'Suara tidak tertangkap. Tekan mikrofon lalu coba lagi.');
+  rec.onend=()=>{button.classList.remove('listening');button.textContent='🎙';};
+  rec.start();
+ }catch(e){button.classList.remove('listening');button.textContent='🎙';toast('Mikrofon belum siap. Coba lagi.');}
+}
+function addVoiceButtons(root=document){
+ root.querySelectorAll('#tripForm input:not([type=hidden]):not([type=date]):not([type=time]):not([readonly]):not([disabled]),#tripForm textarea').forEach(input=>{
+  if(input.dataset.voiceReady==='1')return;
+  input.dataset.voiceReady='1';
+  const wrap=document.createElement('div');wrap.className='voice-field';
+  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+  const b=document.createElement('button');b.type='button';b.className='voice-button';b.textContent='🎙';b.title='Dikte suara';b.setAttribute('aria-label','Isi kolom dengan suara');
+  b.addEventListener('click',()=>startFieldDictation(input,b));wrap.appendChild(b);
+ });
+}
+
+setupMoneyControls();enableReplaceOnFocus();addVoiceButtons();
+const voiceObserver=new MutationObserver(()=>addVoiceButtons());voiceObserver.observe($('tripForm'),{childList:true,subtree:true});$('installHint').onclick=()=>toast('Di Safari: tekan Bagikan → Tambahkan ke Layar Utama.');window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
 (async()=>{try{db=await openDB();await refresh();resetForm()}catch(e){toast('Penyimpanan gagal dibuka. Coba gunakan Safari terbaru.')}})();
