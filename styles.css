@@ -2,3 +2,5 @@
 .money-stepper{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.money-step-group{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#f2f7f6;border:1px solid #dcebe6;border-radius:9px;padding:4px 6px;min-height:34px}.money-step-group span{font-size:10px;color:#526477;font-weight:650;white-space:nowrap}.money-step{border:0;background:#087f68;color:white;border-radius:7px;width:30px;height:27px;font-size:18px;line-height:1;font-weight:700;padding:0}.money-step:active{transform:scale(.94)}
 
 .location-coords{margin-top:7px;font-size:12px;color:#526477;background:#f1f5f9}.map-link{display:inline-block;margin-top:8px;color:#087f68;font-size:13px;font-weight:700;text-decoration:none}.map-link:not(.hidden){padding:7px 0}
+
+.navigate-map{display:block;margin-top:9px;min-height:44px;cursor:pointer}.navigate-map:active{opacity:.85}
