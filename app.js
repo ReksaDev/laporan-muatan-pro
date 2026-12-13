@@ -137,7 +137,7 @@ async function sendTripWhatsApp(t){
 
 const INPUT_HISTORY_PREFIX='arusflow-input-history:';
 const INPUT_HISTORY_LIMIT=12;
-let activeHistoryPanel=null;
+let activeHistoryPanel=null;let activeHistoryInput=null;let activeHistoryInputHandler=null;
 function historyKey(input){
  const id=input.id||'';
  const label=input.closest('.field')?.querySelector('label')?.textContent?.trim()||input.getAttribute('aria-label')||input.placeholder||input.type||'input';
@@ -153,6 +153,8 @@ function saveInputHistory(input){
  try{localStorage.setItem(historyKey(input),JSON.stringify(next));}catch(e){}
 }
 function closeInputHistory(){
+ if(activeHistoryInput&&activeHistoryInputHandler)activeHistoryInput.removeEventListener('input',activeHistoryInputHandler);
+ activeHistoryInput=null;activeHistoryInputHandler=null;
  if(activeHistoryPanel){activeHistoryPanel.remove();activeHistoryPanel=null;}
 }
 function showInputHistory(input){
@@ -175,8 +177,8 @@ function showInputHistory(input){
  };
  renderOptions();panel.append(filter);
  const field=input.closest('.field')||input.parentElement;field.classList.add('has-input-history');field.append(panel);
- activeHistoryPanel=panel;
- input.addEventListener('input',renderOptions,{once:false});
+ activeHistoryPanel=panel;activeHistoryInput=input;activeHistoryInputHandler=renderOptions;
+ input.addEventListener('input',renderOptions);
 }
 function setupInputHistory(root=document){
  root.querySelectorAll('#tripForm input:not([type=hidden]):not([type=file]):not([type=date]):not([type=time]):not([readonly]):not([disabled]),#tripForm textarea').forEach(input=>{
