@@ -31,3 +31,9 @@
 .trip-actions .whatsapp-trip{flex:1 1 100%;min-height:42px}
 
 .top-actions{display:flex;align-items:center;gap:7px}.top-actions .small{padding:9px 10px;white-space:nowrap}.top{position:sticky;top:0;z-index:20}.page{overscroll-behavior-y:contain}
+
+/* Timemark photo workflow */
+.attachment-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.attachment-app-link,.attachment-actions .attachment-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:0;text-decoration:none;font:inherit;font-size:13px;font-weight:700;border-radius:10px}
+.attachment-app-link{color:#087f68}
+.attachment-actions .attachment-add{cursor:pointer}
