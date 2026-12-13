@@ -135,51 +135,63 @@ async function sendTripWhatsApp(t){
  }catch(e){if(e.name!=='AbortError')toast('Gagal menyiapkan WhatsApp. Coba lagi.');}
 }
 
-function parseVoiceNumber(text){
- const s=String(text||'').toLowerCase().replace(/rupiah|rp\.?/gi,'').trim();
- const m=s.match(/-?\d+(?:[.,]\d+)?/); if(!m)return null;
- let n=Number(m[0].replace(',','.')); if(/\b(juta|jt)\b/.test(s))n*=1000000;else if(/\b(ribu|rb)\b/.test(s))n*=1000;
- return Number.isFinite(n)?Math.round(n):null;
+const INPUT_HISTORY_PREFIX='arusflow-input-history:';
+const INPUT_HISTORY_LIMIT=12;
+let activeHistoryPanel=null;
+function historyKey(input){
+ const id=input.id||'';
+ const label=input.closest('.field')?.querySelector('label')?.textContent?.trim()||input.getAttribute('aria-label')||input.placeholder||input.type||'input';
+ return INPUT_HISTORY_PREFIX+(id||label.toLowerCase().replace(/\\s+/g,'-'));
 }
-function startFieldDictation(input,button){
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){
-  input.focus();
-  toast('Dikte otomatis belum didukung browser ini. Gunakan ikon mikrofon pada keyboard iPhone untuk mendikte langsung.');
-  return;
- }
- try{
-  const rec=new Speech();rec.lang='id-ID';rec.interimResults=false;rec.maxAlternatives=1;
-  button.classList.add('listening');button.textContent='◉';
-  rec.onresult=e=>{
-   const spoken=e.results?.[0]?.[0]?.transcript?.trim();if(!spoken)return;
-   if(input.type==='number'){
-    const n=parseVoiceNumber(spoken);
-    if(n===null){toast('Angka belum terbaca. Coba ucapkan ulang, misalnya tujuh ratus lima puluh ribu.');return;}
-    input.value=String(n);
-   }else input.value=(input.value&&input.tagName==='TEXTAREA'?input.value+' ':'')+spoken;
-   input.dispatchEvent(new Event('input',{bubbles:true}));
-   input.dispatchEvent(new Event('change',{bubbles:true}));
-   toast('Teks suara berhasil dimasukkan.');
-  };
-  rec.onerror=e=>toast(e.error==='not-allowed'?'Izin mikrofon belum diberikan.':'Suara tidak tertangkap. Tekan mikrofon lalu coba lagi.');
-  rec.onend=()=>{button.classList.remove('listening');button.textContent='🎙';};
-  rec.start();
- }catch(e){button.classList.remove('listening');button.textContent='🎙';toast('Mikrofon belum siap. Coba lagi.');}
+function readInputHistory(input){
+ try{const data=JSON.parse(localStorage.getItem(historyKey(input))||'[]');return Array.isArray(data)?data.filter(x=>typeof x==='string'):[];}catch(e){return [];}
 }
-function addVoiceButtons(root=document){
+function saveInputHistory(input){
+ const value=String(input.value||'').trim();if(!value)return;
+ const old=readInputHistory(input);
+ const next=[value,...old.filter(x=>x.toLocaleLowerCase()!==value.toLocaleLowerCase())].slice(0,INPUT_HISTORY_LIMIT);
+ try{localStorage.setItem(historyKey(input),JSON.stringify(next));}catch(e){}
+}
+function closeInputHistory(){
+ if(activeHistoryPanel){activeHistoryPanel.remove();activeHistoryPanel=null;}
+}
+function showInputHistory(input){
+ closeInputHistory();
+ const history=readInputHistory(input);if(!history.length)return;
+ const panel=document.createElement('div');panel.className='input-history-panel';
+ const title=document.createElement('div');title.className='input-history-title';title.textContent='Riwayat input';panel.append(title);
+ const filter=document.createElement('div');filter.className='input-history-options';
+ const renderOptions=()=>{
+  filter.innerHTML='';
+  const q=String(input.value||'').trim().toLocaleLowerCase();
+  const items=history.filter(v=>!q||v.toLocaleLowerCase().includes(q));
+  items.forEach(value=>{
+   const option=document.createElement('button');option.type='button';option.className='input-history-option';option.textContent=value;
+   option.addEventListener('pointerdown',e=>e.preventDefault());
+   option.addEventListener('click',()=>{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));saveInputHistory(input);closeInputHistory();input.focus();});
+   filter.append(option);
+  });
+  if(!items.length){const empty=document.createElement('div');empty.className='input-history-empty';empty.textContent='Belum ada riwayat yang cocok';filter.append(empty);}
+ };
+ renderOptions();panel.append(filter);
+ const field=input.closest('.field')||input.parentElement;field.classList.add('has-input-history');field.append(panel);
+ activeHistoryPanel=panel;
+ input.addEventListener('input',renderOptions,{once:false});
+}
+function setupInputHistory(root=document){
  root.querySelectorAll('#tripForm input:not([type=hidden]):not([type=file]):not([type=date]):not([type=time]):not([readonly]):not([disabled]),#tripForm textarea').forEach(input=>{
-  if(input.dataset.voiceReady==='1')return;
-  input.dataset.voiceReady='1';
-  const wrap=document.createElement('div');wrap.className='voice-field';
-  input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
-  const b=document.createElement('button');b.type='button';b.className='voice-button';b.textContent='🎙';b.title='Dikte suara';b.setAttribute('aria-label','Isi kolom dengan suara');
-  b.addEventListener('click',()=>startFieldDictation(input,b));wrap.appendChild(b);
+  if(input.dataset.historyReady==='1')return;
+  input.dataset.historyReady='1';
+  input.addEventListener('focus',()=>showInputHistory(input));
+  input.addEventListener('change',()=>saveInputHistory(input));
+  input.addEventListener('blur',()=>{saveInputHistory(input);setTimeout(()=>{if(activeHistoryPanel&&!activeHistoryPanel.contains(document.activeElement))closeInputHistory();},180);});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&input.tagName!=='TEXTAREA')saveInputHistory(input);});
  });
 }
 
-setupMoneyControls();enableReplaceOnFocus();addVoiceButtons();
-const voiceObserver=new MutationObserver(()=>addVoiceButtons());voiceObserver.observe($('tripForm'),{childList:true,subtree:true});$('refreshApp').onclick=refreshApp;
+if(!document.getElementById('inputHistoryStyles')){const style=document.createElement('style');style.id='inputHistoryStyles';style.textContent="\n/* Per-field saved input history; voice buttons removed. */\n.input-history-panel{position:relative;z-index:25;margin-top:6px;padding:8px;background:#fff;border:1px solid #cbd8e2;border-radius:11px;box-shadow:0 8px 22px #102a4318}\n.input-history-title{font-size:11px;font-weight:750;color:#526477;padding:3px 5px 7px}\n.input-history-options{display:grid;gap:5px;max-height:180px;overflow:auto}\n.input-history-option{width:100%;text-align:left;border:1px solid #e5ebf0;background:#f7fafc;color:#172b4d;border-radius:8px;padding:10px 11px;font:inherit;font-size:13px;overflow-wrap:anywhere}\n.input-history-option:active{background:#eaf7f2;border-color:#087f68}\n.input-history-empty{padding:8px 5px;color:#8190a0;font-size:12px}\n";document.head.append(style);}
+setupMoneyControls();enableReplaceOnFocus();setupInputHistory();
+const historyObserver=new MutationObserver(()=>setupInputHistory());historyObserver.observe($('tripForm'),{childList:true,subtree:true});$('refreshApp').onclick=refreshApp;
 let pullStartY=0,pullStartX=0;
 function refreshApp(){toast('Memuat ulang aplikasi…');if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(reg=>reg?.update().catch(()=>{})).finally(()=>setTimeout(()=>location.reload(),250));}else location.reload();}
 document.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.target;if(t.closest('input,textarea,select,button,a,.map-picker')){pullStartY=0;return;}pullStartY=e.touches[0].clientY;pullStartX=e.touches[0].clientX;},{passive:true});
