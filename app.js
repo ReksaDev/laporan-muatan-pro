@@ -94,6 +94,48 @@ function renderAttachments(stage){
   list.append(row);
  });
 }
+async function extractTimemarkGps(file){
+ if(!file||!/^image\\/jpe?g$/i.test(file.type))return null;
+ const buffer=await file.arrayBuffer(),view=new DataView(buffer);
+ if(view.byteLength<4||view.getUint16(0)!==0xffd8)return null;
+ let offset=2;
+ while(offset+4<view.byteLength){
+  if(view.getUint8(offset)!==0xff){offset++;continue;}
+  const marker=view.getUint8(offset+1);offset+=2;
+  if(marker===0xd9||marker===0xda)break;
+  const length=view.getUint16(offset);if(length<2||offset+length>view.byteLength)break;
+  const start=offset+2;
+  if(marker===0xe1&&length>=14&&view.getUint32(start)===0x45786966&&view.getUint16(start+4)===0){
+   const tiff=start+6,byteOrder=view.getUint16(tiff);
+   const little=byteOrder===0x4949;if(!little&&byteOrder!==0x4d4d)return null;
+   const u16=p=>view.getUint16(p,little),u32=p=>view.getUint32(p,little);
+   if(u16(tiff+2)!==42)return null;
+   const ifd0=tiff+u32(tiff+4),count=u16(ifd0);let gpsOffset=0;
+   for(let i=0;i<count;i++){const e=ifd0+2+i*12;if(u16(e)===0x8825){gpsOffset=u32(e+8);break;}}
+   if(!gpsOffset)return null;
+   const gps=tiff+gpsOffset,gpsCount=u16(gps),tags={};
+   for(let i=0;i<gpsCount;i++){const e=gps+2+i*12;tags[u16(e)]={type:u16(e+2),count:u32(e+4),value:e};}
+   const ascii=tag=>{const t=tags[tag];if(!t)return '';if(t.count<=4){let s='';for(let i=0;i<t.count;i++)s+=String.fromCharCode(view.getUint8(t.value+8+i));return s;}const p=tiff+u32(t.value+8);let s='';for(let i=0;i<t.count;i++){const c=view.getUint8(p+i);if(!c)break;s+=String.fromCharCode(c);}return s;};
+   const rationals=tag=>{const t=tags[tag];if(!t||t.type!==5||t.count<3)return null;const p=tiff+u32(t.value+8),out=[];for(let i=0;i<3;i++){const n=u32(p+i*8),d=u32(p+i*8+4);if(!d)return null;out.push(n/d);}return out;};
+   const lat=rationals(2),lon=rationals(4);if(!lat||!lon)return null;
+   const toDecimal=v=>v[0]+v[1]/60+v[2]/3600;
+   let latitude=toDecimal(lat),longitude=toDecimal(lon);
+   if(ascii(1)==='S')latitude=-latitude;if(ascii(3)==='W')longitude=-longitude;
+   if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)return null;
+   return {latitude,longitude};
+  }
+  offset+=length;
+ }
+ return null;
+}
+async function fillLocationFromPhoto(stage,gps){
+ const prefix=stage,coords=gps.latitude.toFixed(6)+', '+gps.longitude.toFixed(6);
+ if($(prefix+'Location').value.trim()||$(prefix+'Coords').value.trim()){toast('Lokasi '+(stage==='load'?'muat':'bongkar')+' sudah diisi manual dan tidak ditimpa.');return;}
+ $(prefix+'Coords').value=coords;
+ const link=$(prefix+'Map');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coords);link.classList.remove('hidden');
+ try{const d=await reverseAddress(gps.latitude,gps.longitude),a=d.address||{};$(prefix+'Location').value=d.display_name||coords;if(!$(prefix+'Place').value.trim())$(prefix+'Place').value=d.name||a.amenity||a.shop||a.office||a.building||a.industrial||a.road||'Lokasi dari GPS TimeMark';toast('GPS foto TimeMark berhasil mengisi lokasi '+(stage==='load'?'muat':'bongkar')+'.');}
+ catch(e){$(prefix+'Location').value=coords;toast('Koordinat GPS foto terisi. Alamat belum berhasil dicari.');}
+}
 async function addAttachments(stage,files){
  const items=attachmentItems(stage);
  for(const file of files){
@@ -102,13 +144,16 @@ async function addAttachments(stage,files){
   if(stage==='waybill'?!isImage&&!isPdf:!isImage){toast(stage==='waybill'?'Surat jalan hanya menerima foto atau PDF.':'Bagian ini hanya menerima foto bukti truk.');continue;}
   if(file.size>20*1024*1024){toast('Ukuran file maksimal 20 MB.');continue;}
   try{
+   const gps=isImage&&stage!=='waybill'?await extractTimemarkGps(file):null;
    const data=isImage?await compressPhoto(file):await readAttachmentData(file);
    const type=data.slice(5,data.indexOf(';'));
-   items.push({name:file.name,type,data,size:file.size,addedAt:new Date().toISOString()});
+   items.push({name:file.name,type,data,size:file.size,gps:gps?{latitude:gps.latitude,longitude:gps.longitude}:null,addedAt:new Date().toISOString()});
+   if(gps&&stage!=='waybill'&&!window['timemarkGpsFilled_'+stage]){window['timemarkGpsFilled_'+stage]=true;await fillLocationFromPhoto(stage,gps);}
   }catch(err){toast(err.message||'Lampiran gagal dibaca.');}
  }
  renderAttachments(stage);
  if(files.length)toast('Lampiran berhasil ditambahkan. Simpan perjalanan untuk menyimpannya.');
+ if(stage==='load'||stage==='unload')window['timemarkGpsFilled_'+stage]=false;
 }
 document.querySelectorAll('.attachment-add').forEach(button=>button.addEventListener('click',()=>$(button.dataset.attachment+'AttachmentInput').click()));
 ['load','unload','waybill'].forEach(stage=>$(stage+'AttachmentInput').addEventListener('change',async e=>{await addAttachments(stage,[...e.target.files]);e.target.value='';}));
