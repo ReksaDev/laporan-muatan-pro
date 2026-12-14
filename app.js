@@ -130,9 +130,9 @@ async function extractTimemarkGps(file){
 }
 async function fillLocationFromPhoto(stage,gps){
  const prefix=stage,coords=gps.latitude.toFixed(6)+', '+gps.longitude.toFixed(6);
- if(!$(prefix+'Coords').value.trim())$(prefix+'Coords').value=coords;
+ if($(prefix+'Location').value.trim()||$(prefix+'Coords').value.trim()){toast('Lokasi '+(stage==='load'?'muat':'bongkar')+' sudah diisi manual dan tidak ditimpa.');return;}
+ $(prefix+'Coords').value=coords;
  const link=$(prefix+'Map');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coords);link.classList.remove('hidden');
- if($(prefix+'Location').value.trim())return;
  try{const d=await reverseAddress(gps.latitude,gps.longitude),a=d.address||{};$(prefix+'Location').value=d.display_name||coords;if(!$(prefix+'Place').value.trim())$(prefix+'Place').value=d.name||a.amenity||a.shop||a.office||a.building||a.industrial||a.road||'Lokasi dari GPS TimeMark';toast('GPS foto TimeMark berhasil mengisi lokasi '+(stage==='load'?'muat':'bongkar')+'.');}
  catch(e){$(prefix+'Location').value=coords;toast('Koordinat GPS foto terisi. Alamat belum berhasil dicari.');}
 }
